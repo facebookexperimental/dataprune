@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+Refusing: the store hasn't seen run run1 for table t: last_seen_run_id run2 differ(s) from this record's run. The store and record come from different runs; re-scan with --store so the store sees this run.

@@ -1,0 +1,17 @@
+{
+  "probe": "share proof, no grant visible",
+  "run_utc": "2026-11-16T17:00:34.255672+00:00",
+  "sql": "SELECT privilege_type, grantee = current_user() AS to_me FROM system.information_schema.metastore_privileges",
+  "columns": [
+    "n"
+  ],
+  "types": [
+    "bigint"
+  ],
+  "rows": [
+    [
+      0
+    ]
+  ],
+  "notes": "n counts the USE_SHARE rows in the recorded privilege listing before the grant."
+}

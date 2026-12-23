@@ -1,0 +1,19 @@
+graft docs
+graft examples
+include CHANGELOG.md
+include THIRD_PARTY_NOTICES.md
+include CONTRIBUTING.md
+include CONTRIBUTORS.md
+include SECURITY.md
+include CODE_OF_CONDUCT.md
+include dataprune.yml.example
+include constraints/dev.txt
+include .github/CODEOWNERS
+graft .github/ISSUE_TEMPLATE
+include .github/workflows/ci.yml
+include scripts/_tree.py
+include scripts/check_license_headers.py
+include scripts/check_public_artifact.py
+include scripts/generate_config_reference.py
+prune tests
+global-exclude __pycache__ *.py[cod]

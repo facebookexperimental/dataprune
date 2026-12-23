@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+the store holds runs for several tables: table_a, table_b; pass --table <name> to select one

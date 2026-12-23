@@ -1,0 +1,20 @@
+{
+  "total_count": 1,
+  "workflow_runs": [
+    {
+      "id": 99999999999,
+      "head_sha": "0000000000000000000000000000000000000000",
+      "event": "pull_request",
+      "conclusion": "success",
+      "status": "completed",
+      "pull_requests": [
+        {
+          "number": 999999,
+          "head": {
+            "sha": "0000000000000000000000000000000000000000"
+          }
+        }
+      ]
+    }
+  ]
+}

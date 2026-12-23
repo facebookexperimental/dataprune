@@ -1,0 +1,36 @@
+{
+  "probe": "recency, renamed containers",
+  "run_utc": "2026-11-12T22:17:08.592740+00:00",
+  "sql": "Recorded created/last_altered of a renamed schema and a renamed catalog.",
+  "columns": [
+    "kind",
+    "catalog",
+    "schema",
+    "created",
+    "last_altered"
+  ],
+  "types": [
+    "string",
+    "string",
+    "string",
+    "timestamp",
+    "timestamp"
+  ],
+  "rows": [
+    [
+      "schema",
+      "dataprune_a1",
+      "s_renamed",
+      "2026-11-12T22:10:55.411000",
+      "2026-11-12T22:16:59.271000"
+    ],
+    [
+      "catalog",
+      "dataprune_a1c_renamed",
+      null,
+      "2026-11-12T22:11:25.876000",
+      "2026-11-12T22:16:59.571000"
+    ]
+  ],
+  "notes": "Schema and catalog renames move the container's last_altered."
+}

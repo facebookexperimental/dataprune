@@ -1,0 +1,3 @@
+-- SYNTHETIC demo data — generated in memory, not read from any database; do not apply it to a real table.
+-- Run: run1, recorded_at: <TS>
+ALTER TABLE "demo"."events" DROP COLUMN "col_a";

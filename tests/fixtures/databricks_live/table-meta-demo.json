@@ -1,0 +1,20 @@
+{
+  "probe": "table meta, demo table",
+  "run_utc": "2026-11-16T08:48:35.273257+00:00",
+  "sql": "SELECT table_type, data_source_format, created, last_altered, storage_path FROM system.information_schema.tables WHERE table_catalog = 'dataprune_demo' AND table_schema = 'demo' AND table_name = 'wide_events'",
+  "columns": [
+    "table_type",
+    "data_source_format"
+  ],
+  "types": [
+    "string",
+    "string"
+  ],
+  "rows": [
+    [
+      "MANAGED",
+      "DELTA"
+    ]
+  ],
+  "notes": "First two columns of the recorded table row."
+}

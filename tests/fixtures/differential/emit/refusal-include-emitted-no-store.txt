@@ -1,0 +1,7 @@
+exit: 2
+--- stdout ---
+--- stderr ---
+Usage: cli emit [OPTIONS]
+Try 'cli emit --help' for help.
+
+Error: --include-emitted requires a store: pass --store, set DATAPRUNE_STORE, or set store.path in the config

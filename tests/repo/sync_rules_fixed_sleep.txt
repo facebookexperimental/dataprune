@@ -1,0 +1,37 @@
+# Fixed sleeps outside a polling loop, by site count.
+# Wait on readiness or state a reason, then remove the line.
+tests/adapters/databricks/test_databricks_connection.py::_serve_http_once.serve 1
+tests/adapters/databricks/test_databricks_connection.py::_serve_silent_once.serve 1
+tests/adapters/databricks/test_databricks_connection.py::_serve_tls_once.serve 1
+tests/adapters/databricks/test_databricks_connection.py::test_tls_precheck_deadline_bounds_slow_handshake.slow_connect 1
+tests/adapters/databricks/test_databricks_connection.py::test_tls_precheck_reset_peer_leaves_no_open_socket.delayed_connect 1
+tests/adapters/databricks/test_databricks_connection.py::test_tls_precheck_reset_peer_leaves_no_open_socket.slow_connect 1
+tests/adapters/snowflake/test_snowflake_browser_auth.py::_RetryCloseConnection.close 1
+tests/adapters/snowflake/test_snowflake_browser_auth.py::test_concurrent_connect_authenticates_once 1
+tests/adapters/snowflake/test_snowflake_browser_auth.py::test_setup_failure_never_publishes_connection 1
+tests/adapters/snowflake/test_snowflake_concurrent.py::_CancelProbeConnection._cancel_query 1
+tests/adapters/snowflake/test_snowflake_concurrent.py::test_interrupt_during_cancel_wait_propagates._interrupt 1
+tests/adapters/snowflake/test_snowflake_interrupt.py::test_triple_ctrl_c_with_hung_cancel_exits_cleanly 2
+tests/adapters/test_prefetch.py::_ExitInterruptOnceLock.__exit__ 1
+tests/adapters/test_prefetch.py::test_close_cancels_pending_and_drains_running.fn 1
+tests/adapters/test_prefetch.py::test_close_timeout_bounds_the_wait.fn 1
+tests/adapters/test_prefetch.py::test_discard_cancels_pending_and_drops.fn 1
+tests/adapters/test_prefetch.py::test_single_flight_fallback_keeps_new_entry 1
+tests/adapters/test_prefetch.py::test_single_flight_interrupt_after_registration_frees_key 1
+tests/adapters/test_prefetch.py::test_single_flight_interrupted_leader_never_returns_none 1
+tests/adapters/test_prefetch.py::test_single_flight_publish_interrupt_wakes_waiters_and_frees_key 1
+tests/adapters/test_prefetch.py::test_single_flight_shares_error_without_retry_storm.boom 1
+tests/adapters/test_prefetch.py::test_single_flight_shares_one_fetch.fn 1
+tests/adapters/test_prefetch.py::test_worker_timeout_error_surfaces_not_loops.boom 1
+tests/adapters/test_registry_priming.py::test_concurrent_first_lookups_all_see_the_builtin.slow_import 1
+tests/adapters/test_warehouse_session.py::test_connect_opens_once_and_shares.open_fn 1
+tests/cli/commands/test_reemit_behavior.py::_holding_reader 1
+tests/cli/commands/test_runs_commands.py::test_runs_list_busy_reports_read_only_busy._hold 1
+tests/cli/commands/test_scan_exit_codes.py::test_exclusive_lock_waits_until_the_lock_is_free._hold_and_release 1
+tests/cli/commands/test_store_busy_errors.py::test_reserved_holder_approve_fails_clean._hold 1
+tests/core/test_emit_recheck_holds.py::test_busy_store_refuses_at_publication._hold 1
+tests/core/test_emit_recheck_holds.py::test_ctrl_c_during_stalled_print_exits_130_with_recovery_line._delayed_snapshot 1
+tests/storage/test_store_busy_lock_holder.py::_hold 1
+tests/storage/test_store_busy_timeout_config.py::_hold_lock._hold 1
+tests/storage/test_store_schema_version.py::test_concurrent_first_open_losers_write_nothing 1
+tests/storage/test_store_step_writes.py::_hold 1

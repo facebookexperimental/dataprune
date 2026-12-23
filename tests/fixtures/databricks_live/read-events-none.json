@@ -1,0 +1,20 @@
+{
+  "probe": "read events, none",
+  "run_utc": "2026-11-16T08:48:39.274139+00:00",
+  "sql": "WITH t AS (SELECT DISTINCT event_id FROM system.access.table_lineage WHERE event_date >= date_sub(current_date(), 2) AND event_time >= timestampadd(DAY, -1, current_timestamp()) AND source_table_full_name = 'dataprune_demo.demo.wide_events'),\nc AS (SELECT DISTINCT event_id FROM system.access.column_lineage WHERE event_date >= date_sub(current_date(), 3) AND source_table_full_name = 'dataprune_demo.demo.wide_events')\nSELECT (SELECT COUNT(*) FROM t) AS read_events, (SELECT COUNT(*) FROM t LEFT ANTI JOIN c USING (event_id)) AS column_less_events",
+  "columns": [
+    "read_events",
+    "column_less_reads"
+  ],
+  "types": [
+    "bigint",
+    "bigint"
+  ],
+  "rows": [
+    [
+      0,
+      0
+    ]
+  ],
+  "notes": "Recorded read-events query for a window with no read events."
+}

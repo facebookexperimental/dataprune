@@ -1,0 +1,7 @@
+exit: 2
+--- stdout ---
+--- stderr ---
+Usage: cli emit [OPTIONS]
+Try 'cli emit --help' for help.
+
+Error: --acknowledge-unevaluated requires a non-empty --reason

@@ -1,0 +1,13 @@
+{
+  "probe": "share membership",
+  "run_utc": "2026-11-16T08:48:56.294091+00:00",
+  "sql": "SELECT share_name FROM system.information_schema.table_share_usage WHERE catalog_name = 'dataprune_demo' AND schema_name = 'demo' AND table_name = 'wide_events' UNION ALL SELECT share_name FROM system.information_schema.schema_share_usage WHERE catalog_name = 'dataprune_demo' AND schema_name = 'demo'",
+  "columns": [
+    "share_name"
+  ],
+  "types": [
+    "string"
+  ],
+  "rows": [],
+  "notes": "Recorded share-membership query for an unshared table: zero rows."
+}

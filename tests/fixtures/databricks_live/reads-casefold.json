@@ -1,0 +1,36 @@
+{
+  "probe": "reads per column, mixed-case spellings",
+  "run_utc": "2026-11-16T08:57:49.801263+00:00",
+  "sql": "Grouped detail rows by source_column_name, counting distinct event_id.",
+  "columns": [
+    "source_column_name",
+    "reads"
+  ],
+  "types": [
+    "string",
+    "bigint"
+  ],
+  "rows": [
+    [
+      "ORDER_TOTAL",
+      1
+    ],
+    [
+      "WITH SPACE",
+      1
+    ],
+    [
+      "mixed_case",
+      1
+    ],
+    [
+      "we`ird",
+      1
+    ],
+    [
+      "ÜNÏ",
+      1
+    ]
+  ],
+  "notes": "Derived from recorded column-lineage detail rows: the query spelling is kept, one event per spelling."
+}

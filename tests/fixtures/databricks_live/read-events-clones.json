@@ -1,0 +1,20 @@
+{
+  "probe": "read events, clone source",
+  "run_utc": "2026-11-16T08:57:59.130430+00:00",
+  "sql": "Derived from recorded table- and column-lineage detail rows over the recorded window.",
+  "columns": [
+    "read_events",
+    "column_less_reads"
+  ],
+  "types": [
+    "bigint",
+    "bigint"
+  ],
+  "rows": [
+    [
+      3,
+      0
+    ]
+  ],
+  "notes": "Three clone reads, all with targets, so no column-less reads."
+}

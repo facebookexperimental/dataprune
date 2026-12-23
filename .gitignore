@@ -1,0 +1,49 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+.pytest_cache/
+.coverage*
+htmlcov/
+.venv/
+.venv-dev/
+venv/
+.env
+*.log
+.DS_Store
+dataprune.db
+report.md
+
+# Runtime stores written by a local run. These are NOT source. They hold
+# decision data, including the decision actor's user name. Without these
+# lines a routine `git add -A` after a scan commits run data into the
+# repository.
+recommendations.db
+*.db-wal
+*.db-shm
+keep_alive_tags.json
+# Agent configuration.
+.claude/
+
+# Build output, not source.
+CURRENT_TAG
+
+# Scan reports are regenerated output, not source. They carry real table
+# names, column names, and owner user names, so they do not belong in the
+# repository. Regenerate with
+# `dataprune scan ... --output scans/<table>-scan.md`; the CLI creates the
+# directory.
+scans/
+
+# Local run outputs: run records, recommendation store,
+# scan reports written outside scans/, and the keep-alive lock file.
+.dataprune/
+/*-scan.md
+/*.db
+/*.jsonl
+*.json.lock

@@ -1,0 +1,26 @@
+{
+  "probe": "lineage views, demo catalog",
+  "run_utc": "2026-11-16T08:48:55.205291+00:00",
+  "sql": "SELECT table_catalog, table_schema, table_name, view_definition FROM system.information_schema.views WHERE table_schema <> 'information_schema'",
+  "columns": [
+    "table_schema",
+    "table_name",
+    "view_definition",
+    "altered_epoch"
+  ],
+  "types": [
+    "string",
+    "string",
+    "string",
+    "bigint"
+  ],
+  "rows": [
+    [
+      "aux",
+      "wide_events_view",
+      "SELECT customer_name, order_total, region FROM dataprune_demo.aux.wide_events_view_base",
+      1794510893
+    ]
+  ],
+  "notes": "Recorded view definition; altered_epoch from the recorded last_altered of the same view. The definition names the base table, not the demo table."
+}

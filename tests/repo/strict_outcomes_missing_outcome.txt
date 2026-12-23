@@ -1,0 +1,35 @@
+# Tests that invoke the CLI and check no outcome, by invocation count.
+# Check the outcome, then remove the line.
+tests/cli/commands/test_already_scheduled.py::test_readded_column_never_reemits_without_approval 1
+tests/cli/commands/test_emit_publication_boundary.py::test_boundary_ctrl_c_names_recorded_columns 1
+tests/cli/commands/test_emit_publication_boundary.py::test_record_loop_ctrl_c_names_recorded_columns 1
+tests/cli/commands/test_removal_report_cli.py::test_dbt_columns_emitted_but_not_dropped_report_as_still_present 1
+tests/cli/commands/test_scan_connection_line.py::test_cli_scan_prints_connection_line_and_no_secret 1
+tests/cli/commands/test_scan_connection_line.py::test_malformed_report_prints_one_warning 1
+tests/cli/commands/test_scan_connection_line.py::test_markup_profile_name_prints_literally 1
+tests/cli/commands/test_scan_connection_line.py::test_none_report_prints_no_line_and_no_warning 1
+tests/cli/commands/test_stale_approval_emit.py::test_stale_approval_withheld_after_scheduled_verdict 1
+tests/cli/commands/test_stale_store_listing_wording.py::test_ambiguous_stale_store_hold_keeps_commented_candidates 1
+tests/cli/commands/test_stale_store_listing_wording.py::test_stale_store_hold_names_no_adapter_and_no_placeholder 1
+tests/cli/test_cli_console_markup.py::test_scan_described_adapter_reports_hostile_version_literally 1
+tests/cli/test_output_safety.py::test_approve_no_raw_dangerous 1
+tests/cli/test_output_safety.py::test_checklist_no_raw_dangerous 1
+tests/cli/test_output_safety.py::test_cleanup_list_no_raw_dangerous 1
+tests/cli/test_output_safety.py::test_decide_reject_reopen_no_raw_dangerous 1
+tests/cli/test_output_safety.py::test_evidence_no_raw_dangerous 1
+tests/cli/test_output_safety.py::test_history_no_raw_dangerous 1
+tests/cli/test_output_safety.py::test_runs_list_no_raw_dangerous 1
+tests/cli/test_output_safety.py::test_scan_funnel_no_raw_dangerous_cli 1
+tests/cli/test_output_safety.py::test_scan_funnel_no_raw_dangerous_subprocess 1
+tests/cli/test_output_safety.py::test_scan_stderr_paths_no_raw_dangerous_subprocess 1
+tests/cli/test_output_safety.py::test_scan_summary_no_raw_dangerous_cli 1
+tests/cli/test_output_safety.py::test_scan_summary_no_raw_dangerous_subprocess 1
+tests/cli/test_output_safety.py::test_scan_tag_warnings_no_raw_dangerous_cli 1
+tests/cli/test_store_lines.py::test_checklist_store_line_home_relative 1
+tests/cli/test_store_lines.py::test_emit_store_line_home_relative 1
+tests/cli/test_store_lines.py::test_history_store_line_home_relative 1
+tests/cli/test_store_lines.py::test_runs_export_store_line_home_relative 1
+tests/cli/test_store_lines.py::test_store_not_found_line_home_relative 1
+tests/notifiers/test_notify_on.py::test_halted_run_always_notifies 2
+tests/notifiers/test_notify_on.py::test_notify_on_every_scan_notifies_every_scan 1
+tests/notifiers/test_notify_on.py::test_without_a_store_every_scan_notifies 1

@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+Refusing: the store has newer observations for table t: last_seen_run_id runX differ(s) from this record's run run1. This record is superseded; re-scan to emit from the latest run.

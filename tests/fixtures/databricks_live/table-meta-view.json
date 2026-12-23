@@ -1,0 +1,20 @@
+{
+  "probe": "table meta, view",
+  "run_utc": "2026-11-12T22:21:44.312301+00:00",
+  "sql": "SELECT table_name, table_type, data_source_format, created, last_altered, storage_path IS NOT NULL AS has_path FROM system.information_schema.tables WHERE table_catalog = 'dataprune_demo' ORDER BY 1",
+  "columns": [
+    "table_type",
+    "data_source_format"
+  ],
+  "types": [
+    "string",
+    "string"
+  ],
+  "rows": [
+    [
+      "VIEW",
+      "UNKNOWN_DATA_SOURCE_FORMAT"
+    ]
+  ],
+  "notes": "Recorded information-schema row for a view."
+}

@@ -1,0 +1,24 @@
+{
+  "probe": "share proof listing",
+  "run_utc": "2026-11-16T17:00:40.691602+00:00",
+  "sql": "SELECT privilege_type, grantee = current_user() AS to_me FROM system.information_schema.metastore_privileges",
+  "columns": [
+    "privilege_type",
+    "to_me"
+  ],
+  "types": [
+    "string",
+    "boolean"
+  ],
+  "rows": [
+    [
+      "USE_SHARE",
+      true
+    ],
+    [
+      "USE_MARKETPLACE_ASSETS",
+      false
+    ]
+  ],
+  "notes": "Recorded privilege listing after the grant: the USE_SHARE row is spelled with an underscore. The space-spelled query returned zero rows even after the grant."
+}

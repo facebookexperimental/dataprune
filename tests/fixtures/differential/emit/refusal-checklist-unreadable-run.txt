@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+Store could not be read: record blob failed checksum

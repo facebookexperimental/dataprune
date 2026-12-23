@@ -1,0 +1,171 @@
+{
+  "metadata": {
+    "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
+    "dbt_version": "1.8.7",
+    "project_name": "jaffle_shop",
+    "adapter_type": "duckdb"
+  },
+  "nodes": {
+    "model.jaffle_shop.stg_orders": {
+      "unique_id": "model.jaffle_shop.stg_orders",
+      "name": "stg_orders",
+      "resource_type": "model",
+      "package_name": "jaffle_shop",
+      "database": "prod",
+      "schema": "analytics",
+      "alias": "stg_orders",
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "description": "Primary key",
+          "meta": {},
+          "tags": [],
+          "data_type": "BIGINT"
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "description": "FK to customers",
+          "meta": {},
+          "tags": [],
+          "data_type": "BIGINT"
+        },
+        "amount": {
+          "name": "amount",
+          "description": "Order total",
+          "meta": {},
+          "tags": [],
+          "data_type": "DECIMAL(18,2)"
+        },
+        "status": {
+          "name": "status",
+          "description": "Status",
+          "meta": {},
+          "tags": [],
+          "data_type": "VARCHAR"
+        }
+      },
+      "depends_on": {
+        "nodes": ["source.jaffle_shop.raw.orders"],
+        "macros": []
+      },
+      "compiled_code": "select order_id, customer_id, amount, status from raw.orders",
+      "config": {
+        "meta": {}
+      },
+      "tags": [],
+      "meta": {}
+    },
+    "model.jaffle_shop.orders": {
+      "unique_id": "model.jaffle_shop.orders",
+      "name": "orders",
+      "resource_type": "model",
+      "package_name": "jaffle_shop",
+      "database": "prod",
+      "schema": "analytics",
+      "alias": "orders",
+      "relation_name": "\"prod\".\"analytics\".\"orders\"",
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "description": "Primary key",
+          "meta": {},
+          "tags": [],
+          "data_type": "BIGINT"
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "description": "FK",
+          "meta": {},
+          "tags": [],
+          "data_type": "BIGINT"
+        },
+        "order_amount": {
+          "name": "order_amount",
+          "description": "Amount renamed",
+          "meta": {},
+          "tags": [],
+          "data_type": "DECIMAL(18,2)"
+        },
+        "status": {
+          "name": "status",
+          "description": "Status",
+          "meta": {},
+          "tags": [],
+          "data_type": "VARCHAR"
+        }
+      },
+      "depends_on": {
+        "nodes": ["model.jaffle_shop.stg_orders"],
+        "macros": []
+      },
+      "compiled_code": "select order_id, customer_id, amount as order_amount, status from {{ ref('stg_orders') }}",
+      "config": {
+        "meta": {}
+      },
+      "tags": [],
+      "meta": {}
+    },
+    "model.jaffle_shop.customer_summary": {
+      "unique_id": "model.jaffle_shop.customer_summary",
+      "name": "customer_summary",
+      "resource_type": "model",
+      "package_name": "jaffle_shop",
+      "database": "prod",
+      "schema": "analytics",
+      "alias": "customer_summary",
+      "columns": {
+        "customer_id": {
+          "name": "customer_id",
+          "description": "Customer id",
+          "meta": {},
+          "tags": [],
+          "data_type": "BIGINT"
+        },
+        "lifetime_value": {
+          "name": "lifetime_value",
+          "description": "LTV",
+          "meta": {},
+          "tags": [],
+          "data_type": "DECIMAL"
+        }
+      },
+      "depends_on": {
+        "nodes": ["model.jaffle_shop.orders"],
+        "macros": []
+      },
+      "compiled_code": "select customer_id, sum(order_amount) as lifetime_value from {{ ref('orders') }} group by 1",
+      "config": {
+        "meta": {}
+      },
+      "tags": [],
+      "meta": {}
+    }
+  },
+  "sources": {
+    "source.jaffle_shop.raw.orders": {
+      "unique_id": "source.jaffle_shop.raw.orders",
+      "name": "orders",
+      "resource_type": "source",
+      "package_name": "jaffle_shop",
+      "source_name": "raw",
+      "database": "prod",
+      "schema": "raw",
+      "identifier": "orders",
+      "columns": {
+        "order_id": {"name": "order_id", "data_type": "BIGINT"},
+        "customer_id": {"name": "customer_id", "data_type": "BIGINT"},
+        "amount": {"name": "amount", "data_type": "DECIMAL"},
+        "status": {"name": "status", "data_type": "VARCHAR"}
+      },
+      "depends_on": {"nodes": [], "macros": []},
+      "config": {"meta": {}},
+      "tags": [],
+      "meta": {}
+    }
+  },
+  "child_map": {
+    "source.jaffle_shop.raw.orders": ["model.jaffle_shop.stg_orders"],
+    "model.jaffle_shop.stg_orders": ["model.jaffle_shop.orders"],
+    "model.jaffle_shop.orders": ["model.jaffle_shop.customer_summary"]
+  }
+}

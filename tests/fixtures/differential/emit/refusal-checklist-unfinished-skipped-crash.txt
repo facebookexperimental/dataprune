@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+Refusing: run run1 for table 't' has recommendations skipped — the scan crashed; scan again.

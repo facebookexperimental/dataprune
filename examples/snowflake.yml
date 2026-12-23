@@ -1,0 +1,25 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Sample config for Snowflake scans. Credentials come from the
+# environment (SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_PASSWORD)
+# or a connection profile named here; pass the table on the CLI:
+#   dataprune scan --adapter snowflake --config examples/snowflake.yml \
+#     --table DATABASE.SCHEMA.TABLE
+# See docs/snowflake.md for usage semantics, privileges, and latency.
+adapter:
+  type: snowflake
+  # connection: prod  # a profile in the Snowflake connections file (docs/snowflake.md, Connection profiles)
+
+lineage_guard:
+  enabled: true
+
+circuit_breaker:
+  enabled: true
+  max_prune_fraction: 0.2
+
+critical_guard:
+  protected_columns: []
+  protected_patterns: [".*_id$"]

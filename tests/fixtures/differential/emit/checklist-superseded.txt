@@ -1,0 +1,41 @@
+# Removal Review Checklist — t
+> This run is superseded: runA is not the latest run for table t; the latest run is runB.
+
+> This record is superseded by run runB in the store; this checklist is read-only and reflects run runA.
+
+
+> **SYNTHETIC demo data — generated in memory, not read from any database; do not apply it to a real table.**
+
+**Run ID:** runA
+**Recorded at:** <TS>
+**Table:** t
+**Adapter:** duckdb
+**Prunable columns:** 1
+**Approved columns:** 0
+**Not applicable:** none
+
+DataPrune never deletes — it emits instructions a human executes.
+
+## Columns to Review
+
+- None
+
+## Withheld Pending Approval
+
+These columns were prunable but have no APPROVED recommendation and are withheld:
+
+- `col_a`
+
+## Checklist Before DROP
+
+- [ ] Verified column has no downstream consumers — lineage guard was evaluated in this record
+- [ ] Confirmed with column owner
+- [ ] Checked no keep-alive hold protects it
+- [ ] Confirmed not already in cleanup config
+
+## Guard Evidence (from funnel)
+
+Funnel:
+
+- discovered: 1
+- final_prunable: 1

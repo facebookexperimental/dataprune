@@ -1,0 +1,18 @@
+{
+  "probe": "connect, wrong warehouse",
+  "run_utc": "2026-11-12T22:25:06.246087+00:00",
+  "sql": "<connect>",
+  "columns": [],
+  "types": [],
+  "rows": [],
+  "notes": "Recorded connect-time error. App id replaced by a neutral placeholder; context carries method, http-code, error-message.",
+  "exception_type": "RequestError",
+  "error_class": null,
+  "sqlstate": null,
+  "message": "Error during request to server: PERMISSION_DENIED: <principal> is not authorized to use this SQL Endpoint. Please contact your administrator.. PERMISSION_DENIED: <principal> is not authorized to use this SQL Endpoint. Please contact your administrator.",
+  "context": {
+    "method": "OpenSession",
+    "http-code": 403,
+    "error-message": "PERMISSION_DENIED: <principal> is not authorized to use this SQL Endpoint. Please contact your administrator."
+  }
+}

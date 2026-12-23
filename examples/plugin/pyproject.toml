@@ -1,0 +1,26 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myduckdb"
+version = "0.1.0"
+description = "Minimal DataPrune adapter example: a DuckDB file adapter."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "dataprune",
+    "duckdb",
+]
+
+[project.entry-points."dataprune.adapters"]
+myduckdb = "myduckdb_adapter:MyDuckDBAdapter"
+
+[tool.setuptools]
+py-modules = ["myduckdb_adapter"]

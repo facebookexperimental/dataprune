@@ -1,0 +1,29 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Sample config for dbt scans. Pass the artifacts on the CLI:
+#   dataprune scan --adapter dbt --config examples/dbt.yml \
+#     --table model.<project>.<model> \
+#     --adapter-option manifest=target/manifest.json \
+#     --adapter-option catalog=target/catalog.json
+# Or put them in the adapter block (relative paths resolve against
+# the working directory):
+#   adapter: {type: dbt, manifest: target/manifest.json,
+#             catalog: target/catalog.json}
+# dbt carries lineage but no usage telemetry: columns no model or
+# exposure reads route to human REVIEW, never auto-prune.
+adapter:
+  type: dbt
+
+lineage_guard:
+  enabled: true
+
+circuit_breaker:
+  enabled: true
+  max_prune_fraction: 0.2
+
+critical_guard:
+  protected_columns: []
+  protected_patterns: [".*_id$"]

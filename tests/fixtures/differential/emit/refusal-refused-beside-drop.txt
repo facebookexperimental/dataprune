@@ -1,0 +1,7 @@
+exit: 1
+--- stdout ---
+-- SYNTHETIC demo data — generated in memory, not read from any database; do not apply it to a real table.
+-- Run: run1, recorded_at: <TS>
+ALTER TABLE "t" DROP COLUMN "ok_col";
+--- stderr ---
+-- Refusing to emit a DROP for column "evil\u202ecol": the name contains terminal-active characters. Reject the column, or drop it by hand and rescan.

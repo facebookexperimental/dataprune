@@ -1,0 +1,41 @@
+{
+  "probe": "type round-trip",
+  "run_utc": "2026-11-12T22:24:06.814844+00:00",
+  "sql": "SELECT current_timestamp() AS ts, current_date() AS d, CAST('2026-11-10 12:00:00' AS TIMESTAMP_NTZ) AS ts_ntz, map('k', 1) AS m, named_struct('x', 1, 'y', 'a') AS s, array(1, 2) AS arr, CAST(1.5 AS DECIMAL(10,2)) AS dec, CAST(NULL AS STRING) AS n, X'CAFE' AS bin",
+  "columns": [
+    "ts",
+    "d",
+    "ts_ntz",
+    "m",
+    "s",
+    "arr",
+    "dec",
+    "n",
+    "bin"
+  ],
+  "types": [
+    "timestamp",
+    "date",
+    "timestamp",
+    "map",
+    "struct",
+    "array",
+    "decimal",
+    "string",
+    "binary"
+  ],
+  "rows": [
+    [
+      "2026-11-12T22:24:06.974560",
+      "2026-11-12",
+      "2026-11-10T12:00:00",
+      "{\"k\":1}",
+      "{\"x\":1,\"y\":\"a\"}",
+      "[1,2]",
+      "1.50",
+      null,
+      "0xcafe"
+    ]
+  ],
+  "notes": "One recorded row per connector type: timestamps are naive datetimes, MAP/STRUCT/ARRAY come back as JSON strings, DECIMAL as a decimal string, BINARY as a hex string."
+}

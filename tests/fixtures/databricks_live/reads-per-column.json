@@ -1,0 +1,64 @@
+{
+  "probe": "reads per column, demo table",
+  "run_utc": "2026-11-16T08:47:32.373829+00:00",
+  "sql": "SELECT source_column_name, count(DISTINCT event_id) AS reads FROM system.access.column_lineage\nWHERE event_date >= date_sub(current_date(), 6) AND source_table_full_name = 'dataprune_demo.demo.wide_events' GROUP BY 1 ORDER BY 1",
+  "columns": [
+    "source_column_name",
+    "reads"
+  ],
+  "types": [
+    "string",
+    "bigint"
+  ],
+  "rows": [
+    [
+      "channel",
+      5
+    ],
+    [
+      "customer_name",
+      5
+    ],
+    [
+      "discount_rate",
+      5
+    ],
+    [
+      "order_date",
+      5
+    ],
+    [
+      "order_status",
+      5
+    ],
+    [
+      "order_total",
+      8
+    ],
+    [
+      "payment_method",
+      5
+    ],
+    [
+      "product_name",
+      5
+    ],
+    [
+      "quantity",
+      5
+    ],
+    [
+      "region",
+      8
+    ],
+    [
+      "shipping_city",
+      5
+    ],
+    [
+      "unit_price",
+      5
+    ]
+  ],
+  "notes": "Recorded per-column distinct events for the demo table. The 28 unlisted columns read zero."
+}

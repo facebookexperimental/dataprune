@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+-- Cannot emit removal instructions: 1 column(s) pending human approval: col_a. For table t, run run1, only recommendations in APPROVED state emit (already-EMITTED columns print only with `emit --include-emitted`) — proposed columns are withheld. Run `dataprune approve --table t --column '<name>' --reason '<why>' --store <TMP>/store.db` first. Refusing to emit.

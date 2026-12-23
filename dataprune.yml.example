@@ -1,0 +1,62 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+
+adapter:
+  type: duckdb
+table: synthetic_wide_table
+
+store:
+  type: sqlite
+
+keep_alive_guard:
+  enabled: true
+
+cleanup_list_guard:
+  enabled: true
+  columns: []
+
+usage_guard:
+  max_queries: 2        # prune if queried ≤ N times in window
+  window_days: 30
+
+recency_guard:
+  min_age_days: 90      # must exist at least N days
+
+# Enabled here: the DuckDB demo implements lineage, so the guard can
+# evaluate. The code default stays OFF, except adapters that declare
+# it default it on. Set lineage_guard.enabled: false explicitly to
+# keep lineage-unknown columns instead of review. Enabled +
+# unavailable still fails closed.
+lineage_guard:
+  enabled: true
+
+critical_guard:
+  # Owns .*pii.* as KEEP (never prune) — see pii.py comment for shadowing decision
+  protected_columns: [user_id, account_id, id]
+  protected_patterns: [".*_id$", ".*pii.*", ".*password.*", ".*secret.*"]
+
+pii_guard:
+  # Owns email/phone/ssn/address as REVIEW — .*pii.* owned by critical_guard above
+  # Token-boundary include: (^|_)TOKEN(_|$) captures exact, prefix, suffix, and middle
+  # e.g. user_phone_number, home_address_line1 while rejecting myemail, email2,
+  # addressable. Exclude list suppresses known non-PII senses like ip_address_hash
+  # and mac_address_raw (hardware, not postal).
+  enabled: true
+  patterns:
+    - "(^|_)email(_|$)"
+    - "(^|_)phone(_|$)"
+    - "(^|_)ssn(_|$)"
+    - "(^|_)address(_|$)"
+  exclude_patterns:
+    - "(^|_)ip_address(_|$)"
+    - "(^|_)mac_address(_|$)"
+
+circuit_breaker:
+  enabled: true
+  max_prune_fraction: 0.50  # halt if >50% would be pruned (demo), use 0.1-0.3 in prod
+
+notification:
+  type: stdout          # stdout, slack, gchat, or a registered plugin type
+  # type-specific settings go here: webhook_url_env for slack/gchat

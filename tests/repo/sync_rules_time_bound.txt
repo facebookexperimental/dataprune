@@ -1,0 +1,15 @@
+# Wall-clock bounds under 5 s with no reason, by site count.
+# Prove readiness or state a reason, then remove the line.
+tests/adapters/databricks/test_databricks_connection.py::test_tls_precheck_deadline_bounds_slow_handshake 1
+tests/adapters/dbt/test_dbt_lineage_fail_closed.py::test_long_dollar_run_classifies_in_linear_time 1
+tests/adapters/snowflake/test_snowflake_browser_auth.py::test_close_uses_retry_false_and_returns_promptly 1
+tests/adapters/snowflake/test_snowflake_concurrent.py::test_interrupt_during_cancel_wait_propagates 1
+tests/adapters/snowflake/test_snowflake_concurrent.py::test_second_cancel_round_sends_no_new_cancels 1
+tests/adapters/snowflake/test_snowflake_interrupt.py::test_scan_end_first_ctrl_c_exits_130 1
+tests/adapters/snowflake/test_snowflake_interrupt.py::test_triple_ctrl_c_with_hung_cancel_exits_cleanly 1
+tests/adapters/test_prefetch.py::test_close_timeout_bounds_the_wait 1
+tests/adapters/test_prefetch.py::test_interrupted_running_get_drops_result 1
+tests/cli/commands/test_reemit_behavior.py::test_duplicate_emit_returns_at_once_under_shared_reader 1
+tests/cli/commands/test_reject_expiry_conflict.py::test_expiry_note_in_lock_recheck_returns_at_once_under_shared_reader 1
+tests/storage/test_store_busy_lock_holder.py::test_holder_past_timeout_approve_fails_clean_and_records_nothing 1
+tests/storage/test_store_schema_v4.py::test_owned_noop_step_rolls_back_under_shared_reader 1

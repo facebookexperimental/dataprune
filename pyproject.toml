@@ -1,0 +1,318 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+
+[build-system]
+# SPDX license expressions need setuptools>=77. The `wheel` package is
+# no longer needed: setuptools builds wheels itself. The ceiling
+# keeps build isolation on the tested setuptools line; the exact
+# version CI installs is pinned in constraints/dev.txt.
+requires = ["setuptools>=77,<86"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dataprune"
+version = "0.1.0"
+description = "Automated column lifecycle management with pluggable adapters and composable guards."
+authors = [
+  {name = "Teena Rutia"},
+  {name = "Bao Phan"},
+  {name = "Soumya Telkala"},
+]
+maintainers = [
+  {name = "Damian Cruz Fernandez"},
+  {name = "Bao Phan"},
+  {name = "James Knowles"},
+  {name = "Harshavardhan Reddy Bommireddy"},
+]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    # No License classifier: PEP 639 supersedes it (license = "MIT" above).
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+keywords = [
+    "data-pruning",
+    "column-lifecycle",
+    "data-quality",
+    "database",
+    "duckdb",
+    "dbt",
+    "snowflake",
+    "databricks",
+]
+# Every runtime dependency has a floor and a ceiling below the
+# next untested major; constraints/dev.txt says how a ceiling rises.
+dependencies = [
+    "click>=8.1,<9",
+    # 2.11 is the floor the lowest-direct CI job tests; older
+    # releases are unsupported.
+    "pydantic>=2.11,<3",
+    "rich>=13.0,<16",
+    # 6.0.2 is the floor the lowest-direct CI job tests: it is
+    # the lowest release poethepoet 0.32 accepts, and the first
+    # release with Python 3.13 wheels. 6.0.1 would sit below
+    # that requirement and never be resolved.
+    "pyyaml>=6.0.2,<7",
+    # DuckDB intentionally stays in core: it powers the zero-config demo and
+    # the hermetic demo/test substrate used to validate the core pipeline.
+    # 0.10.2 is the lowest release that works on Python
+    # 3.12: 0.9 builds only from source and fails there,
+    # and 0.10.0/0.10.1 reject timestamp comparisons the
+    # Databricks usage queries rely on.
+    "duckdb>=0.10.2,<3",
+    # sqlglot stays in core: `dataprune emit` is a top-level, store-agnostic
+    # command and must work from a normal `pip install dataprune` without an
+    # optional extra. Portable open-source dependency, hermetic-safe.
+    "sqlglot>=26.7.0,<31",
+]
+
+[project.urls]
+Homepage = "https://github.com/facebookexperimental/dataprune"
+Repository = "https://github.com/facebookexperimental/dataprune"
+Issues = "https://github.com/facebookexperimental/dataprune/issues"
+Changelog = "https://github.com/facebookexperimental/dataprune/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dbt = [
+    # The dbt adapter reads manifest.json/catalog.json with the Python stdlib.
+    # Keep the named extra even though it is empty so users have a stable
+    # installation target and nobody adds an unnecessary SQL parser later.
+]
+snowflake = [
+    # 5.x is untested against a live server (all coverage uses fakes),
+    # so stay on 4.x for now.
+    # The floor is 3.2: connections.toml arrived in 3.1, and
+    # default_connection_name and the config_manager naming in 3.2.
+    "snowflake-connector-python>=3.2,<5",
+]
+databricks = [
+    # Floors are the live-validated releases: databricks-sql-connector
+    # 4.9.0 and databricks-sdk 0.165.0 both provide every API the
+    # adapter imports (SDK Config and credentials_provider, connector
+    # exc; utils appears only in tests). The connector is post-1.0, so
+    # <5 is its next-major ceiling. The SDK is pre-1.0 and can break in
+    # any minor release, so <1 only guards against a 1.0 rewrite:
+    # test-adapter-extras installs the newest releases on every run,
+    # so a breaking release fails CI first.
+    "databricks-sql-connector>=4.9,<5",
+    "databricks-sdk>=0.165,<1",
+]
+# No postgres extra. An extra is a published install target: on a public
+# index `pip install dataprune[postgres]` would resolve, pull a driver, and
+# deliver no adapter, because dataprune/adapters/ has no module for it.
+# Add the extra with the adapter, not before it.
+dev = [
+    # Every dev dependency is bounded; constraints/dev.txt pins the
+    # exact version CI and the documented setup install.
+    # 8.3 is the floor the lowest-direct job tests: earlier pytest
+    # releases fail the registry-state fixture.
+    "pytest>=8.3,<10",
+    # pytest-cov < 7 writes statement-only subprocess data that
+    # cannot combine with branch data, so every --cov run fails
+    # after the tests pass once branch = true is set.
+    "pytest-cov>=7,<8",
+    # Exact pin: the suite must parallelise identically in CI and locally.
+    "pytest-xdist==3.8.0",
+    "execnet==2.1.2",
+    # Keep in step with .pre-commit-config.yaml's ruff-pre-commit rev. Formatter
+    # output changes between minor releases, so an unbounded pin lets CI and the
+    # local hook disagree about what "formatted" means.
+    "ruff>=0.16,<0.17",
+    # Pinned to the pre-commit mypy rev, so local, CI and hook runs
+    # check the same version. Click ships its own types; the
+    # click-7 stubs hid real errors, so no stub package is listed.
+    "mypy==2.3.0",
+    "types-PyYAML>=6.0.12,<7",
+    # 0.32 is the oldest release the poe task definitions below
+    # (sequence steps mixing task references with inline cmd
+    # mappings) are maintained against; constraints/dev.txt pins
+    # the exact release, and the lowest-direct job resolves this
+    # floor.
+    "poethepoet>=0.32,<1",
+    "pre-commit>=3.0,<5",
+    # CI installs build in the public-artifact job; poe ci needs it locally too.
+    "build>=1.0,<2",
+    # The sdist-contents tests build with --no-isolation, so the backend
+    # must be importable: same bounds as the build-system requirement.
+    "setuptools>=77,<86",
+    # Escape tests assert rendered markdown holds no HTML, links, or images.
+    "markdown-it-py>=3.0,<5",
+    "cmarkgfm>=2025.10.22,<2026",
+]
+notify = [
+    "requests>=2.0,<3",
+]
+
+# Tasks run in the activated environment. Poe's auto executor would
+# detect ./.venv and run every check there, even from the activated
+# development environment, so a Quick Start environment holding the
+# adapter extras would decide the type check.
+[tool.poe.executor]
+type = "simple"
+
+[tool.poe.tasks]
+# Scopes MUST match .github/workflows/ci.yml and .pre-commit-config.yaml.
+# `poe ci` mirrors CI except the Python matrix,
+# and the guard negative control.
+# When a poe task was narrower than CI, findings in scripts/ passed
+# locally and failed in the pre-commit job.
+# single tools
+lint = "ruff check ."
+lint-fix = "ruff check --fix ."
+format = "ruff format src/ tests/ scripts/"
+format-check = "ruff format --check src/ tests/ scripts/"
+typecheck = "mypy src/dataprune scripts --ignore-missing-imports --show-error-codes"
+test = "pytest tests/ -n 4 -v --tb=short"
+test-cov = "pytest tests/ -n 4 -v --tb=short --cov=dataprune --cov-report=term-missing --cov-report=html --cov-report=xml"
+smoke = [
+    { cmd = "dataprune --help" },
+    { cmd = "dataprune list-adapters" },
+    { cmd = "dataprune scan --adapter duckdb --config dataprune.yml.example --no-notify" },
+    { cmd = "dataprune scan --adapter duckdb --config dataprune.yml.example --no-notify --table synthetic_wide_table" },
+]
+docs = "python scripts/generate_config_reference.py"
+
+# composites
+check = [
+    { cmd = "ruff check ." },
+    { cmd = "ruff format --check src/ tests/ scripts/" },
+    { cmd = "python scripts/check_public_artifact.py --source-root src/dataprune" },
+    { cmd = "python scripts/check_license_headers.py --check" },
+    { cmd = "mypy src/dataprune scripts --ignore-missing-imports --show-error-codes" },
+    { cmd = "pytest tests/ -n 4 -v --tb=short --cov=dataprune --cov-report=term-missing" },
+    { cmd = "python scripts/generate_config_reference.py --check" },
+    { cmd = "python -c \"from dataprune.core.config import DataPruneConfig; DataPruneConfig.from_yaml('dataprune.yml.example')\"" },
+]
+
+fix = ["lint-fix", "format"]
+
+packaging = [
+    { cmd = "rm -rf dist" },
+    { cmd = "python -m build" },
+    { cmd = "python scripts/check_public_artifact.py dist/*" },
+]
+
+ci = [
+    "check",
+    "packaging",
+    { cmd = "pre-commit run --all-files --show-diff-on-failure" },
+    "smoke",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# Ruff skips .venv by default and respects .gitignore in a checkout;
+# the development environment needs naming for a tree without git.
+extend-exclude = [".venv-dev"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RET", "COM", "S110", "S112", "D", "W505", "RUF100"]
+# BLE001 (blind except) stays out of `select` for now: the `# noqa: BLE001`
+# markers document deliberate broad catches at provider and plugin
+# boundaries. `external` keeps RUF100 from flagging them as unused;
+# a later lint stack enables BLE001 itself.
+external = ["BLE001"]
+ignore = ["B008", "B904", "B905", "COM812", "E501", "D105", "D107"]
+fixable = ["I", "F", "UP", "COM"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "W505"]
+# The plugin example mirrors the README code block verbatim; docstrings
+# would make the docs and the distribution drift.
+"examples/plugin/myduckdb_adapter.py" = ["D"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["dataprune"]
+
+[tool.mypy]
+python_version = "3.11"
+# The scripts run as files and as modules, and import their shared code
+# by its top-level name, so the type checker resolves that name to the
+# same file the runtime imports.
+mypy_path = ["src", "scripts"]
+ignore_missing_imports = true
+warn_return_any = true
+warn_unused_configs = true
+warn_redundant_casts = true
+show_error_codes = true
+exclude = ["tests", "src/dataprune/__pycache__"]
+
+# Unused ignores fail only in the shipped package: the plugin
+# package checked by the pre-commit mypy hook keeps suppressions
+# mypy no longer needs, and this stack does not touch it.
+[[tool.mypy.overrides]]
+module = ["dataprune.*"]
+warn_unused_ignores = true
+
+[tool.coverage.run]
+branch = true
+source = ["dataprune"]
+omit = ["*/tests/*", "*/__pycache__/*"]
+
+[tool.coverage.report]
+fail_under = 91.5
+precision = 1
+skip_covered = false
+show_missing = true
+
+[project.scripts]
+# _entry imports dataprune.cli lazily so a Ctrl-C during startup exits 130.
+dataprune = "dataprune._entry:main"
+
+[project.entry-points."dataprune.adapters"]
+# Built-ins exposed through the same mechanism third-party plugins use.
+# Discovery skips these silently when they resolve to the already-registered
+# class, so source-tree use (no installed metadata) and installed use agree.
+duckdb = "dataprune.adapters.duckdb_adapter:DuckDBAdapter"
+dbt = "dataprune.adapters.dbt_adapter:DbtAdapter"
+snowflake = "dataprune.adapters.snowflake:SnowflakeAdapter"
+databricks = "dataprune.adapters.databricks:DatabricksAdapter"
+
+[tool.setuptools]
+# The only non-Python runtime asset is the PEP 561 marker.
+include-package-data = false
+
+[tool.setuptools.package-data]
+dataprune = ["py.typed"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["dataprune", "dataprune.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", ".", "tests"]
+addopts = "-v --tb=short"
+markers = [
+    "requires_nonroot: needs file permission bits to bite, so it skips as root",
+]
+# An unclosed sqlite3.Connection warns only on 3.13+, but a leak is a
+# leak on every version: fail the suite rather than let one in.
+# A warning raised while an object is collected surfaces as an
+# unraisable warning instead, so that fails too.
+filterwarnings = [
+    "error::ResourceWarning",
+    "error::pytest.PytestUnraisableExceptionWarning",
+]

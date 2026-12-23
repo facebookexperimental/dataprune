@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+-- Cannot emit removal instructions for table t: adapter ghost-plugin is not installed; its emit rules are unavailable. Refusing to emit.

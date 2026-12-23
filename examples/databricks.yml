@@ -1,0 +1,39 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Sample config for Databricks scans. Credentials come from the
+# environment or a connection profile named here; pass the table
+# on the CLI:
+#   dataprune scan --adapter databricks --config examples/databricks.yml \
+#     --table CATALOG.SCHEMA.TABLE
+# Connection needs DATABRICKS_SERVER_HOSTNAME and DATABRICKS_HTTP_PATH
+# (environment, flag, or profile). Auth is one of three modes,
+# selected with --adapter-option auth=<mode>, DATABRICKS_AUTH_TYPE,
+# a config `auth:` key, or the profile's `auth_type` (see
+# docs/databricks.md, Auth):
+#   pat: DATABRICKS_TOKEN (environment or profile `token`); the
+#     token is a secret and never goes in a config file.
+#   oauth-m2m: DATABRICKS_CLIENT_ID + DATABRICKS_CLIENT_SECRET
+#     (environment or profile `client_id`/`client_secret`); optional
+#     DATABRICKS_OAUTH_SCOPES.
+#   external-browser: browser login from an interactive terminal;
+#     no credential env vars, tokens cached under
+#     ~/.config/databricks-sdk-py/oauth. `databricks-cli` is refused.
+# See docs/databricks.md for connection, auth, and usage gates.
+adapter:
+  type: databricks
+  # connection: dev  # a profile in ~/.databrickscfg (docs/databricks.md, Connection profiles)
+  # auth: pat  # one of pat, oauth-m2m, external-browser (docs/databricks.md, Auth)
+
+lineage_guard:
+  enabled: true
+
+circuit_breaker:
+  enabled: true
+  max_prune_fraction: 0.2
+
+critical_guard:
+  protected_columns: []
+  protected_patterns: [".*_id$"]

@@ -1,0 +1,4 @@
+exit: 2
+--- stdout ---
+--- stderr ---
+Store not found: <TMP>/missing.db

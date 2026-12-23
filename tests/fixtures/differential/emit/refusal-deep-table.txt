@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+-- Cannot emit for table a.b.c.d: table name "a.b.c.d" has 4 dotted parts; at most 3 are supported (catalog, database, table). Refusing to drop leading parts silently.

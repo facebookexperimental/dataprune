@@ -1,0 +1,21 @@
+=== scan exit=1 ===
+--- stdout ---
+DataPrune scan — adapter=scan_diff_probe table=DEMO_T
+Max prune fraction: 1.0
+Config: <TMP>/cfg.yml
+Store: <TMP>/store.db (flag; will be created)
+
+--- stderr ---
+Warning: critical guard protects nothing — no protected_columns or protected_patterns are set, so no column is protected by this guard. Set critical_guard.protected_columns or critical_guard.protected_patterns in the config.
+Pipeline failed for table 'demo_t': store <TMP>/store.db could not be read: store unreadable
+
+1 of 1 table(s) failed:
+demo_t: store <TMP>/store.db could not be read: store unreadable
+
+--- scan report ---
+<absent>
+=== export exit=0 ===
+--- stdout ---
+
+--- stderr ---
+Store: <TMP>/store.db (flag)

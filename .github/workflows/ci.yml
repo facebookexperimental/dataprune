@@ -1,0 +1,641 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  # No branches filter: stacked PRs target another PR's branch, not
+  # main/master, and still need CI on every layer.
+  pull_request:
+  # Manual re-runs: pushes made with GITHUB_TOKEN do not trigger workflow runs.
+  workflow_dispatch:
+  # Weekly, so the moved-clock job catches a date literal that lapses
+  # even when no pull request runs it. The whole workflow runs:
+  # keeping the other jobs unconditional keeps CI Success strict,
+  # with no skipped result for it to accept.
+  schedule:
+    - cron: "17 5 * * 1"
+
+# Least privilege: no job in this workflow writes anything (no push,
+# release, or comment), and upload-artifact works under contents: read —
+# another read-only job already runs this way.
+permissions:
+  contents: read
+
+# One group per run for non-PR events: with one group per ref, GitHub
+# would still replace a pending run when a newer one queues even with
+# cancel-in-progress: false, so non-PR runs get one group per run. PR
+# runs share one group per ref so a newer push still cancels its
+# superseded run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: Lint & Format (ruff)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -c constraints/dev.txt pip
+          pip install -c constraints/dev.txt -e ".[dev]"
+
+      - name: Ruff lint check
+        run: |
+          # `.` so scripts/ is covered by this job as well as by the hooks.
+          ruff check . --output-format=github
+
+      - name: Ruff format check
+        run: |
+          # Python dirs rather than `.`: ruff formats fenced Python inside
+          # markdown, while the ruff-format hook covers python/pyi/jupyter.
+          # Keep the two scopes the same.
+          ruff format --check src/ tests/ scripts/
+
+      - name: Public core source contains no internal identifiers
+        run: |
+          python scripts/check_public_artifact.py --source-root src/dataprune
+
+      # The check reads the repo-root exclusion file when present;
+      # without it, it checks every file.
+      - name: License headers
+        run: python scripts/check_license_headers.py --check
+
+  # Type-checks against the 3.11 floor (the mypy target in
+  # pyproject.toml) in two environments. The dev-only legs run the
+  # environment the README documents for development, on the floor
+  # Python and the next release. The extras leg also installs the
+  # adapter and notify extras, so the adapter code is checked
+  # against the installed driver types instead of missing-import
+  # placeholders. The extras leg runs on 3.11 only: on 3.12 the
+  # Databricks extra resolves a NumPy whose stubs use 3.12 grammar
+  # (the `type` statement), which a 3.11-target mypy cannot parse,
+  # so the leg would fail inside NumPy's stubs for reasons
+  # unrelated to this code.
+  typecheck:
+    name: Typecheck (mypy, py${{ matrix.python-version }}${{ matrix.leg-label }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.11"
+            install-extras: "dev"
+            leg-label: ""
+          - python-version: "3.12"
+            install-extras: "dev"
+            leg-label: ""
+          - python-version: "3.11"
+            install-extras: "dev,snowflake,databricks,dbt,notify"
+            leg-label: ", extras"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -c constraints/dev.txt pip
+          pip install -c constraints/dev.txt -e ".[${{ matrix.install-extras }}]"
+
+      - name: Mypy
+        run: |
+          mypy src/dataprune scripts --ignore-missing-imports --show-error-codes
+
+  test:
+    name: Test py${{ matrix.python-version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -c constraints/dev.txt pip
+          pip install -c constraints/dev.txt -e ".[dev]"
+
+      - name: Run pytest with coverage
+        run: |
+          pytest tests/ -n 4 -v --tb=short --cov=dataprune --cov-report=term-missing --cov-report=xml --cov-report=html
+
+      - name: Upload coverage artifact
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            htmlcov/
+          if-no-files-found: ignore
+
+      - name: Smoke test CLI (DuckDB demo)
+        run: |
+          dataprune --help
+          dataprune list-adapters
+          dataprune scan --adapter duckdb --config dataprune.yml.example --no-notify
+          dataprune scan --adapter duckdb --config dataprune.yml.example --no-notify --table synthetic_wide_table
+
+  # Same suite as `test`, but with the adapter-driver and notify extras
+  # installed, so the Databricks and Snowflake tests that skip for a
+  # missing driver, and the notification smoke test that skips without
+  # requests, actually run. One Python version keeps the extra install cost to one
+  # job; the matrix in `test` still covers the version range.
+  test-adapter-extras:
+    name: Test py3.12 (adapter extras)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -c constraints/dev.txt pip
+          pip install -c constraints/dev.txt -e ".[dev,snowflake,databricks,notify]"
+
+      # The importorskip tests skip when a driver is missing, so prove
+      # the drivers installed first: the suite then runs against them.
+      - name: Prove adapter drivers are installed
+        run: |
+          python -c "import requests"
+          python -c "import databricks.sql, databricks.sdk, snowflake.connector, importlib.metadata; print({d: importlib.metadata.version(d) for d in ('databricks-sql-connector', 'databricks-sdk', 'snowflake-connector-python')})"
+          if dataprune list-adapters | grep -q "driver not installed"; then echo "adapter driver missing"; exit 1; fi
+
+      - name: Run pytest with coverage
+        run: |
+          # No --cov-report=xml/html: the main test job already uploads
+          # the coverage report, and this job would discard its files.
+          pytest tests/ -n 4 -v --tb=short --cov=dataprune --cov-report=term-missing
+
+  # Install the declared dependency floors with lowest-direct
+  # resolution (which pip cannot do) on the floor Python, and run
+  # the suite against exactly those versions.
+  test-lowest:
+    name: Test lowest-direct (py3.11)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install lowest-direct dependencies
+        run: |
+          python -m pip install -c constraints/dev.txt pip
+          # Exact pin: the resolver itself must be reproducible, so a
+          # new uv release cannot change which floors resolve.
+          python -m pip install uv==0.13.12
+          python -m venv .venv
+          # No constraints file here: this job tests the declared
+          # floors, so it resolves the lowest direct versions instead
+          # of the pinned tool versions.
+          uv pip install --python .venv/bin/python --resolution lowest-direct -e ".[dev]"
+
+      - name: Add venv to PATH
+        run: |
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Run pytest
+        run: |
+          pytest tests/ -n 4 -v --tb=short --cov=dataprune --cov-report=term-missing --cov-report=xml --cov-report=html
+
+  # The same suite as root, in a user namespace: running as root in a
+  # container is common on Linux, and root bypasses file permission
+  # bits, so the tests that build a permission fault must skip there
+  # instead of failing. One Python version: the matrix in `test`
+  # already covers the version range, and permission bits do not
+  # change with it.
+  test-root:
+    name: Test py3.12 (root)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -c constraints/dev.txt pip
+          pip install -c constraints/dev.txt -e ".[dev]"
+
+      - name: Run pytest as user-namespace root
+        run: |
+          # Ubuntu 24.04 restricts unprivileged user namespaces by
+          # default; lift that on this ephemeral runner, where the
+          # setting exists, so unshare can map the runner user to
+          # root. No coverage: the main test job already gates it,
+          # and the permission tests that skip as root would only
+          # lower this run below that gate.
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          unshare -r pytest tests/ -n 4 -v --tb=short
+
+  # The suite with the wall clock moved forward, so a hard-coded
+  # expiry that lapses in a few years fails here instead of on an
+  # unrelated change years later. One Python version: the clock is
+  # the variable, and the matrix in `test` covers the versions.
+  # The job always runs, and a gate step decides whether the suite
+  # runs: a job-level condition would report skipped on pushes and
+  # on pull requests outside the gated paths, and CI Success
+  # accepts no skipped job. No coverage, because the main test job
+  # already measures it; this job only asks whether dates lapse.
+  # tests/repo is ignored: those checks are defined against the
+  # real current date and the tree as it stands, so shifting the
+  # clock would move the near-future window they enforce.
+  test-moved-clock:
+    name: Test moved clock (py3.12, +${{ matrix.years }} years)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        years: [5, 30]
+    steps:
+      # Full history, so the gate can diff a pull request against
+      # its base, a fork head included.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Decide whether the moved clock runs
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          run_suite=false
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            run_suite=true
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            changed="$(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- tests/ src/ constraints/ pyproject.toml)"
+            if [ -n "$changed" ]; then
+              run_suite=true
+            fi
+          fi
+          echo "run-suite=$run_suite" >> "$GITHUB_OUTPUT"
+          echo "Moved clock: $EVENT_NAME, run suite: $run_suite"
+
+      - name: Set up Python 3.12
+        if: steps.gate.outputs.run-suite == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        if: steps.gate.outputs.run-suite == 'true'
+        run: |
+          python -m pip install -c constraints/dev.txt pip
+          pip install -c constraints/dev.txt -e ".[dev]"
+
+      # The pinned package's own vendored source, built without its
+      # condition-wait wrappers: those wrappers read the environment
+      # inside every thread's timed wait (CPython's GIL handoff
+      # included), which races the test process's environment changes.
+      # The build keeps the package's clock shift without them.
+      - name: Install libfaketime
+        id: libfaketime
+        if: steps.gate.outputs.run-suite == 'true'
+        run: |
+          pip install -c constraints/dev.txt libfaketime
+          src="$(python -c 'import libfaketime; from pathlib import Path; print(Path(libfaketime.__file__).parent / "vendor/libfaketime/src")')"
+          work="$RUNNER_TEMP/libfaketime-src"
+          rm -rf "$work"
+          cp -r "$src" "$work"
+          make -C "$work" libfaketime.so.1 FAKETIME_COMPILE_CFLAGS="-UFAKE_PTHREAD -UFAKE_STAT -UFAKE_UTIME -UFAKE_SLEEP"
+          library="$work/libfaketime.so.1"
+          test -f "$library"
+          exports="$RUNNER_TEMP/libfaketime-exports.txt"
+          nm -D --defined-only "$library" > "$exports"
+          if grep -q "pthread_cond_" "$exports"; then
+            echo "ERROR: built libfaketime still exports condition-wait wrappers"
+            exit 1
+          fi
+          # The defined function symbols must equal this list exactly: a
+          # future version bump that adds a wrapper fails here until
+          # someone reviews it.
+          allowlist="$RUNNER_TEMP/libfaketime-allowlist.txt"
+          cat > "$allowlist" <<'ALLOWLIST'
+          __clock_gettime
+          __ftime
+          __gettimeofday
+          __time
+          clock_gettime
+          ftime
+          gettimeofday
+          read_config_file
+          time
+          timer_gettime@@GLIBC_2.3.3
+          timer_gettime@GLIBC_2.2
+          timer_settime@@GLIBC_2.3.3
+          timer_settime@GLIBC_2.2
+          timerfd_gettime
+          timerfd_settime
+          timespec_get
+          ALLOWLIST
+          actual="$RUNNER_TEMP/libfaketime-actual.txt"
+          awk '$2 == "T" {print $3}' "$exports" | LC_ALL=C sort > "$actual"
+          expected="$RUNNER_TEMP/libfaketime-expected.txt"
+          LC_ALL=C sort "$allowlist" > "$expected"
+          if ! diff -u "$expected" "$actual"; then
+            echo "ERROR: built libfaketime exports an unexpected symbol set"
+            exit 1
+          fi
+          echo "library=$library" >> "$GITHUB_OUTPUT"
+
+      # Only the wall clock moves: a faked monotonic clock breaks
+      # sleeps and timeouts, which measure elapsed time, not dates.
+      # The moved date is printed and checked first, so a library
+      # that stops shifting the clock fails here instead of leaving
+      # a green job that tested nothing. The cache never expires in
+      # a run: that stops the one remaining getenv, on cache expiry,
+      # from running in a non-main thread. Never preload the
+      # package's bundled library here: it carries the wrappers.
+      - name: Run pytest with the clock moved
+        if: steps.gate.outputs.run-suite == 'true'
+        env:
+          FAKETIME: "+${{ matrix.years }}y"
+          FAKETIME_CACHE_DURATION: "1000000000"
+          FAKETIME_DONT_FAKE_MONOTONIC: "1"
+          LIBFAKETIME: ${{ steps.libfaketime.outputs.library }}
+        run: |
+          real_year="$(date -u +%Y)"
+          echo "Real clock: $(date -u +%Y-%m-%d)"
+          export LD_PRELOAD="$LIBFAKETIME"
+          moved="$(python -c 'from datetime import date; print(date.today())')"
+          echo "Moved clock: $moved"
+          test "${moved%%-*}" -gt "$real_year"
+          pytest tests/ --ignore=tests/repo -n 4 -v --tb=short
+
+  # Runs the same hooks contributors get locally, so an invalid
+  # .pre-commit-config.yaml fails here: `pre-commit run --all-files`
+  # fails on an unparseable config.
+  pre-commit:
+    name: Pre-commit hooks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install pre-commit
+        run: |
+          python -m pip install -c constraints/dev.txt pip
+          pip install -c constraints/dev.txt pre-commit
+
+      # The mypy hook runs in this environment, against the installed
+      # dependencies, so it needs the dev extra installed.
+      - name: Install dependencies
+        run: |
+          pip install -c constraints/dev.txt -e ".[dev]"
+
+      - name: Cache hook environments
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-py3.11-${{ hashFiles('.pre-commit-config.yaml') }}
+          restore-keys: |
+            pre-commit-${{ runner.os }}-py3.11-
+
+      - name: Run all hooks
+        run: |
+          pre-commit run --all-files --show-diff-on-failure
+
+
+
+  public-artifact:
+    name: Public artifact (core only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Build public distributions
+        run: |
+          python -m pip install -c constraints/dev.txt pip
+          pip install -c constraints/dev.txt build
+          python -m build
+
+      # Negative control. The guard has two independent mechanisms — a content
+      # scan over every archived file and a path check for forbidden components.
+      # One contaminated wheel carrying both probes only proves that *at least
+      # one* still fires: if the path check were emptied, the content probe alone
+      # would still exit non-zero and this step would stay green. So contaminate
+      # one wheel per mechanism and assert each rejection separately.
+      - name: Prove each guard mechanism rejects on its own
+        run: |
+          wheel="$(find dist -maxdepth 1 -name '*.whl' -print -quit)"
+          content_wheel="${RUNNER_TEMP}/dataprune-unsafe-content.whl"
+          path_wheel="${RUNNER_TEMP}/dataprune-unsafe-path.whl"
+          cp "$wheel" "$content_wheel"
+          cp "$wheel" "$path_wheel"
+          python - "$content_wheel" "$path_wheel" <<'PY'
+          import sys
+          import zipfile
+
+          # Probe content in a file that is NOT under the adapter tree —
+          # only the content scan can catch this one. The probe path is
+          # built at runtime so the workflow file itself carries no
+          # machine-specific literal for the tree scan to flag.
+          probe_path = "/".join(["", "home", "probe-user", "x"])
+          with zipfile.ZipFile(sys.argv[1], "a") as archive:
+              archive.writestr(
+                  "dataprune/public_probe.py",
+                  f"PROBE_PATH = '{probe_path}'\n",
+              )
+
+          # Forbidden path component with empty content — only the path check
+          # can catch this one.
+          with zipfile.ZipFile(sys.argv[2], "a") as archive:
+              archive.writestr("tests/test_private_probe.py", "")
+          PY
+          for probe in "$content_wheel" "$path_wheel"; do
+            if python scripts/check_public_artifact.py "$probe"; then
+              echo "ERROR: artifact guard accepted leaked content in $probe"
+              exit 1
+            fi
+          done
+          echo "Both guard mechanisms rejected their contaminated wheel"
+
+      - name: Assert public distributions are clean
+        run: python scripts/check_public_artifact.py dist/*
+
+      - name: Install core-only wheel in a fresh venv
+        run: |
+          venv="${RUNNER_TEMP}/core-only-venv"
+          python -m venv "$venv"
+          "$venv/bin/python" -m pip install --no-cache-dir "$(find dist -maxdepth 1 -name '*.whl' -print -quit)"
+          cd "${RUNNER_TEMP}"
+          # The venv's python and dataprune are first on PATH from here,
+          # so the installed wheel is used, not the checkout.
+          export PATH="$venv/bin:$PATH"
+          python -c "import dataprune"
+          python -c "from dataprune.adapters import *"
+          adapters="$(dataprune list-adapters)"
+          printf "%s\n" "$adapters"
+          printf "%s\n" "$adapters" | grep -q -- "- duckdb:"
+          printf "%s\n" "$adapters" | grep -q -- "- dbt:"
+          # The row wraps past the console width, so join lines first.
+          printf "%s" "$adapters" | tr "\n" " " | grep -q -- "- databricks:.*driver not installed"
+          # The adapter set is exactly the four built-ins: no plugin, no extra.
+          printf "%s\n" "$adapters" | python -c "import re, sys; names = sorted(re.findall(r'^  - ([a-z0-9_-]+):', sys.stdin.read(), re.M)); assert names == ['databricks', 'dbt', 'duckdb', 'snowflake'], names"
+          python -c "import importlib.util; assert all(importlib.util.find_spec(name) is None for name in (\"snowflake\", \"databricks\"))"
+          python -c "import importlib; print(\"sqlglot\", importlib.import_module(\"sqlglot\").__version__)"
+          # Emit smoke test: the wheel declares sqlglot as a base dependency so
+          # the installed `dataprune emit` command must run outside the source
+          # tree. Fixture is a clean current-format record
+          # (current record version, non-empty funnel, halted false,
+          # empty warnings/not_evaluated), seeded through the per-step save API.
+          # It carries keep-alive provenance as a scan would (file repo
+          # plus the location digest for the default config), which emit
+          # requires.
+          # Emit refuses without a store: exit 2, message on stderr, nothing on stdout.
+          code=0
+          dataprune emit --format ddl --dialect duckdb > "${RUNNER_TEMP}/emit_smoke_refusal.out" 2> "${RUNNER_TEMP}/emit_smoke_refusal.err" || code=$?
+          test "$code" -eq 2
+          test ! -s "${RUNNER_TEMP}/emit_smoke_refusal.out"
+          grep -q -- "emit requires a store" "${RUNNER_TEMP}/emit_smoke_refusal.err"
+          # Seed the run, then propose + approve the column emit gates on.
+          python "$GITHUB_WORKSPACE/scripts/ci_seed_store.py" "${RUNNER_TEMP}/emit_smoke_rec.db"
+          dataprune emit --format ddl --dialect duckdb --store "${RUNNER_TEMP}/emit_smoke_rec.db" > "${RUNNER_TEMP}/emit_smoke_ddl.sql"
+          cat "${RUNNER_TEMP}/emit_smoke_ddl.sql"
+          grep -q -- "ALTER TABLE" "${RUNNER_TEMP}/emit_smoke_ddl.sql"
+          grep -q -- "DROP COLUMN" "${RUNNER_TEMP}/emit_smoke_ddl.sql"
+          grep -q -- "\"Client Org/Team\"" "${RUNNER_TEMP}/emit_smoke_ddl.sql"
+          # Scan smoke test: the quickstart path
+          # `dataprune scan --adapter duckdb --no-notify --max-prune-fraction 0.5`
+          # must run outside the source tree. The repo checkout masks it:
+          # dataprune.yml.example (0.50 threshold) sits in the working tree
+          # and the CLI auto-loads it, while the wheel ships no config and
+          # falls back to DataPruneConfig() (0.20 threshold). Read the
+          # recorded funnel back and assert non-zero discovered and
+          # halted false.
+          dataprune scan --adapter duckdb --no-notify --max-prune-fraction 0.5 --store "${RUNNER_TEMP}/scan_smoke.db"
+          dataprune runs export --latest --store "${RUNNER_TEMP}/scan_smoke.db" > "${RUNNER_TEMP}/scan_smoke.jsonl"
+          python -c "import json; record = json.loads(open(\"${RUNNER_TEMP}/scan_smoke.jsonl\").read().strip().splitlines()[-1]); assert record[\"funnel\"][\"discovered\"] > 0, record; assert record[\"halted\"] is False, record; print(\"scan smoke ok: discovered=\" + str(record[\"funnel\"][\"discovered\"]) + \" halted=\" + str(record[\"halted\"]))"
+
+  docs:
+    name: Documentation checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -c constraints/dev.txt pip
+          pip install -e "."
+
+      # Both checks EXECUTE rather than inspect:
+      # a static check can stay green while the code is actually broken,
+      # so these run the real code.
+      - name: Config reference matches generator output
+        run: python scripts/generate_config_reference.py --check
+
+      - name: Example config validates against schema
+        run: |
+          python -c "from dataprune.core.config import DataPruneConfig; DataPruneConfig.from_yaml('dataprune.yml.example'); print('dataprune.yml.example validates')"
+
+  # Optional: keep CI green gate for branch protection
+  ci-success:
+    name: CI Success
+    if: ${{ always() }}
+    needs: [lint, typecheck, test, test-adapter-extras, test-lowest, test-root, test-moved-clock, pre-commit, public-artifact, docs]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check all jobs passed
+        run: |
+          if [[ "${{ needs.lint.result }}" != "success" ]]; then echo "lint failed"; exit 1; fi
+          if [[ "${{ needs.typecheck.result }}" != "success" ]]; then echo "typecheck failed"; exit 1; fi
+          if [[ "${{ needs.test.result }}" != "success" ]]; then echo "test failed"; exit 1; fi
+          if [[ "${{ needs['test-adapter-extras'].result }}" != "success" ]]; then echo "test-adapter-extras failed"; exit 1; fi
+          if [[ "${{ needs['test-lowest'].result }}" != "success" ]]; then echo "test-lowest failed"; exit 1; fi
+          if [[ "${{ needs['test-root'].result }}" != "success" ]]; then echo "test-root failed"; exit 1; fi
+          if [[ "${{ needs['test-moved-clock'].result }}" != "success" ]]; then echo "test-moved-clock failed"; exit 1; fi
+          if [[ "${{ needs['pre-commit'].result }}" != "success" ]]; then echo "pre-commit failed"; exit 1; fi
+          if [[ "${{ needs['public-artifact'].result }}" != "success" ]]; then echo "public-artifact failed"; exit 1; fi
+          if [[ "${{ needs.docs.result }}" != "success" ]]; then echo "docs failed"; exit 1; fi
+          echo "All CI jobs passed!"

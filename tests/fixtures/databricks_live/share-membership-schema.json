@@ -1,0 +1,17 @@
+{
+  "probe": "share membership",
+  "run_utc": "2026-11-16T17:00:41.420884+00:00",
+  "sql": "SELECT share_name, catalog_name, schema_name FROM system.information_schema.schema_share_usage WHERE catalog_name LIKE 'dataprune%'",
+  "columns": [
+    "share_name"
+  ],
+  "types": [
+    "string"
+  ],
+  "rows": [
+    [
+      "dataprune_probe_share_s"
+    ]
+  ],
+  "notes": "Recorded schema-level row, share_name column only."
+}

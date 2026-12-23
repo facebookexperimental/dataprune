@@ -1,0 +1,68 @@
+{
+  "probe": "recency, renamed / moved / undropped tables",
+  "run_utc": "2026-11-12T22:17:08.592740+00:00",
+  "sql": "Ages from the recorded created/last_altered of tables renamed, moved, and dropped-then-undropped, with their containers.",
+  "columns": [
+    "table_type",
+    "t_age",
+    "t_alt_age",
+    "t_gap",
+    "s_alt_age",
+    "s_gap",
+    "c_alt_age",
+    "c_gap",
+    "created",
+    "last_altered"
+  ],
+  "types": [
+    "string",
+    "bigint",
+    "bigint",
+    "bigint",
+    "bigint",
+    "bigint",
+    "bigint",
+    "bigint",
+    "timestamp",
+    "timestamp"
+  ],
+  "rows": [
+    [
+      "MANAGED",
+      428,
+      311,
+      117,
+      475,
+      2,
+      477,
+      2,
+      "2026-11-12T22:10:00.318000",
+      "2026-11-12T22:11:57.380000"
+    ],
+    [
+      "MANAGED",
+      426,
+      310,
+      116,
+      475,
+      2,
+      477,
+      2,
+      "2026-11-12T22:10:02.718000",
+      "2026-11-12T22:11:58.408000"
+    ],
+    [
+      "MANAGED",
+      401,
+      273,
+      128,
+      475,
+      2,
+      477,
+      2,
+      "2026-11-12T22:10:27.131000",
+      "2026-11-12T22:12:35.764000"
+    ]
+  ],
+  "notes": "One row per table, in the order renamed, moved, undropped. Each was altered after creation: renames, moves, and undrops all move last_altered."
+}

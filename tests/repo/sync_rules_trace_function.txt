@@ -1,0 +1,2 @@
+# Tests that set a trace or profile function directly, by site count.
+# Use tracing or profiling from tests/helpers.py, then remove the line.

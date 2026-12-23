@@ -1,0 +1,44 @@
+{
+  "probe": "recency, demo table",
+  "run_utc": "2026-11-16T08:48:51.478467+00:00",
+  "sql": "SELECT t.created, t.last_altered, s.created AS schema_created, s.last_altered AS schema_last_altered, c.created AS catalog_created, c.last_altered AS catalog_last_altered, current_timestamp() AS server_now\nFROM system.information_schema.tables t JOIN system.information_schema.schemata s ON s.catalog_name = t.table_catalog AND s.schema_name = t.table_schema JOIN system.information_schema.catalogs c ON c.catalog_name = t.table_catalog\nWHERE t.table_catalog = 'dataprune_demo' AND t.table_schema = 'demo' AND t.table_name = 'wide_events'",
+  "columns": [
+    "table_type",
+    "t_age",
+    "t_alt_age",
+    "t_gap",
+    "s_alt_age",
+    "s_gap",
+    "c_alt_age",
+    "c_gap",
+    "created",
+    "last_altered"
+  ],
+  "types": [
+    "string",
+    "bigint",
+    "bigint",
+    "bigint",
+    "bigint",
+    "bigint",
+    "bigint",
+    "bigint",
+    "timestamp",
+    "timestamp"
+  ],
+  "rows": [
+    [
+      "MANAGED",
+      308048,
+      308048,
+      0,
+      308060,
+      2,
+      308067,
+      2,
+      "2026-11-12T19:14:43.859000",
+      "2026-11-12T19:14:43.859000"
+    ]
+  ],
+  "notes": "Ages in seconds from the recorded created/last_altered values with server_now at the probe run. Table never altered (gap 0); container gaps are a few seconds."
+}

@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+-- Halted run: circuit breaker tripped. The circuit breaker tripped, so the prunable list col_a is not a recommendation. Refusing to emit removal instructions for table t.

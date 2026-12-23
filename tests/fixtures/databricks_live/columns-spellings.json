@@ -1,0 +1,36 @@
+{
+  "probe": "columns, mixed-case spellings",
+  "run_utc": "2026-11-12T22:20:50.191398+00:00",
+  "sql": "SELECT column_name, ordinal_position FROM system.information_schema.columns WHERE table_catalog = 'dataprune_probe' AND table_name LIKE '%wide%' ORDER BY ordinal_position",
+  "columns": [
+    "column_name",
+    "ordinal_position"
+  ],
+  "types": [
+    "string",
+    "int"
+  ],
+  "rows": [
+    [
+      "order_total",
+      0
+    ],
+    [
+      "Mixed_Case",
+      1
+    ],
+    [
+      "with space",
+      2
+    ],
+    [
+      "we`ird",
+      3
+    ],
+    [
+      "ünï",
+      4
+    ]
+  ],
+  "notes": "Stored column spellings: mixed case, a space, a backtick, non-ASCII."
+}

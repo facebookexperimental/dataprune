@@ -1,0 +1,18 @@
+{
+  "probe": "permission error, catalog",
+  "run_utc": "2026-11-12T22:21:48.409392+00:00",
+  "sql": "DESCRIBE TABLE <catalog>.t.np_ctrl",
+  "columns": [],
+  "types": [],
+  "rows": [],
+  "notes": "Recorded permission error with no error class and no SQLSTATE. Principal and catalog replaced by neutral placeholders. The trace text is not copied.",
+  "exception_type": "ServerOperationError",
+  "error_class": null,
+  "sqlstate": null,
+  "message": "PERMISSION_DENIED: Principal '<principal>' does not have USE CATALOG on Catalog '<catalog>'.",
+  "context_keys": [
+    "operation-id",
+    "diagnostic-info"
+  ],
+  "context_has_trace": true
+}

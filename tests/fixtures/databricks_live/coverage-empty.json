@@ -1,0 +1,23 @@
+{
+  "probe": "lineage coverage, no events",
+  "run_utc": "2026-11-16T08:48:07.517141+00:00",
+  "sql": "SELECT 'table_lineage' AS src, min(event_date) AS first_day, min(event_time) AS first_event FROM system.access.table_lineage WHERE event_date >= date_sub(current_date(), 400)\nUNION ALL SELECT 'column_lineage', min(event_date), min(event_time) FROM system.access.column_lineage WHERE event_date >= date_sub(current_date(), 400)\nUNION ALL SELECT 'audit', min(event_date), min(event_time) FROM system.access.audit WHERE event_date >= date_sub(current_date(), 400)",
+  "columns": [
+    "covered",
+    "first_event",
+    "window_start"
+  ],
+  "types": [
+    "boolean",
+    "timestamp",
+    "timestamp"
+  ],
+  "rows": [
+    [
+      null,
+      null,
+      "2026-11-11T21:00:00.000000"
+    ]
+  ],
+  "notes": "Shaped variant for the no-events gate: no lineage events recorded, so first_event is NULL and covered is NULL (min() over zero rows is NULL, not false). A gate must treat NULL as not covered, never as covered. The window start is shaped. window_start is the adapter's third coverage-query column: the reason names both instants, so the adapter returns the window start from the server."
+}

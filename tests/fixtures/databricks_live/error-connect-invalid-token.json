@@ -1,0 +1,18 @@
+{
+  "probe": "connect, bad token",
+  "run_utc": "2026-11-12T22:25:05.048863+00:00",
+  "sql": "<connect>",
+  "columns": [],
+  "types": [],
+  "rows": [],
+  "notes": "Recorded connect-time error. App id replaced by a neutral placeholder; context carries method, http-code, error-message.",
+  "exception_type": "RequestError",
+  "error_class": null,
+  "sqlstate": null,
+  "message": "Error during request to server: : Invalid access token.. ",
+  "context": {
+    "method": "OpenSession",
+    "http-code": 403,
+    "error-message": ": Invalid access token."
+  }
+}

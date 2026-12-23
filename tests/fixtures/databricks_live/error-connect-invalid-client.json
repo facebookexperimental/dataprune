@@ -1,0 +1,18 @@
+{
+  "probe": "connect, bad secret",
+  "run_utc": "2026-11-12T22:25:03.706020+00:00",
+  "sql": "<connect>",
+  "columns": [],
+  "types": [],
+  "rows": [],
+  "notes": "Recorded connect-time error. App id replaced by a neutral placeholder; context carries method, http-code, error-message.",
+  "exception_type": "RequestError",
+  "error_class": null,
+  "sqlstate": null,
+  "message": "Error during request to server. invalid_client: Client authentication failed",
+  "context": {
+    "method": "OpenSession",
+    "http-code": null,
+    "error-message": ""
+  }
+}

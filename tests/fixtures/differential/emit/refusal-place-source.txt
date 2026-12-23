@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+Refusing: approval for column col_a on table t was given for a different warehouse source than this run's record. Re-scan and re-approve for this place.

@@ -1,0 +1,28 @@
+{
+  "probe": "lineage view events",
+  "run_utc": "2026-11-16T08:57:59.130430+00:00",
+  "sql": "Newest event_time per VIEW target from recorded table-lineage detail rows.",
+  "columns": [
+    "view_name",
+    "last_event_epoch"
+  ],
+  "types": [
+    "string",
+    "bigint"
+  ],
+  "rows": [
+    [
+      "dataprune_demo.aux.wide_events_view",
+      1794510894
+    ],
+    [
+      "dataprune_probe.b.v11",
+      1794517652
+    ],
+    [
+      "dataprune_probe.b.v33",
+      1794517676
+    ]
+  ],
+  "notes": "Newest lineage event per view, as Unix seconds."
+}

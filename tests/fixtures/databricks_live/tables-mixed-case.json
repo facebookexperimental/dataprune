@@ -1,0 +1,20 @@
+{
+  "probe": "tables, mixed-case names",
+  "run_utc": "2026-11-12T22:20:49.878682+00:00",
+  "sql": "SELECT table_schema, table_name FROM system.information_schema.tables WHERE table_catalog = 'dataprune_probe' AND table_schema LIKE '%probe%'",
+  "columns": [
+    "table_schema",
+    "table_name"
+  ],
+  "types": [
+    "string",
+    "string"
+  ],
+  "rows": [
+    [
+      "probe-mixed",
+      "wide-events_x"
+    ]
+  ],
+  "notes": "Schema and table were created mixed-case; the catalog stores both lowercase, while column names keep their case."
+}

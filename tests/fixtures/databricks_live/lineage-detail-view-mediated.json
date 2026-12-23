@@ -1,0 +1,32 @@
+{
+  "probe": "lineage detail, view-mediated read",
+  "run_utc": "2026-11-16T08:57:49.801263+00:00",
+  "sql": "Recorded column-lineage detail rows for a read through a view.",
+  "columns": [
+    "source_table_full_name",
+    "source_column_name",
+    "target_table_full_name",
+    "target_type",
+    "entity_type",
+    "direct_access"
+  ],
+  "types": [
+    "string",
+    "string",
+    "string",
+    "string",
+    "string",
+    "boolean"
+  ],
+  "rows": [
+    [
+      "dataprune_probe.b.t11",
+      "c1",
+      "dataprune_probe.b.v11",
+      "VIEW",
+      "DBSQL_QUERY",
+      false
+    ]
+  ],
+  "notes": "The read reaches the source through view expansion: direct_access is false, target is a view."
+}

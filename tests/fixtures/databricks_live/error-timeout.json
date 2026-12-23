@@ -1,0 +1,18 @@
+{
+  "probe": "timeout error",
+  "run_utc": "2026-11-12T22:24:36.841550+00:00",
+  "sql": "SELECT sum(x.id * y.id) FROM range(200000) x CROSS JOIN range(200000) y",
+  "columns": [],
+  "types": [],
+  "rows": [],
+  "notes": "Recorded statement-timeout error. The diagnostic field echoes the message; no stack trace.",
+  "error_class": null,
+  "sqlstate": null,
+  "message": "Statement has timed out after 1 seconds.",
+  "context_keys": [
+    "operation-id",
+    "diagnostic-info"
+  ],
+  "context_has_trace": false,
+  "exception_type": "ServerOperationError"
+}

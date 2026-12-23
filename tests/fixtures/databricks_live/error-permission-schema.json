@@ -1,0 +1,18 @@
+{
+  "probe": "permission error, schema",
+  "run_utc": "2026-11-12T22:24:24.816608+00:00",
+  "sql": "SELECT count(*) FROM system.query.history WHERE start_time >= current_timestamp() - INTERVAL 1 HOUR",
+  "columns": [],
+  "types": [],
+  "rows": [],
+  "notes": "Recorded permission error for a system schema the principal cannot use. Principal replaced by a neutral placeholder. The trace text is not copied.",
+  "exception_type": "ServerOperationError",
+  "error_class": "INSUFFICIENT_PERMISSIONS",
+  "sqlstate": "42501",
+  "message": "[INSUFFICIENT_PERMISSIONS] Insufficient privileges:\nPrincipal '<principal>' does not have USE SCHEMA on Schema 'system.query'. SQLSTATE: 42501",
+  "context_keys": [
+    "operation-id",
+    "diagnostic-info"
+  ],
+  "context_has_trace": true
+}

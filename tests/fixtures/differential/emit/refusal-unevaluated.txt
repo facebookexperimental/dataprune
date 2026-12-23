@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+-- Cannot emit removal instructions: guards not evaluated: lineage. For table t, run run1, not_evaluated=lineage means columns may have been unchecked — a runnable check was skipped or its provider failed, so the correct behaviour is to emit nothing and explain why, not to treat unchecked columns as cleared. If one of these guards was disabled, set lineage_guard.enabled: true in dataprune.yml and re-run the scan. If a guard was already enabled, it did not evaluate for another reason. lineage also needs a validated lineage provider; enabling alone fails closed when no provider is available. Refusing to emit.

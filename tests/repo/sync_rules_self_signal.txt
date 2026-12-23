@@ -1,0 +1,6 @@
+# Tests that signal the test process, by site count.
+# Use interrupt_main_when on an event, then remove the line.
+tests/adapters/snowflake/test_snowflake_concurrent.py::test_interrupt_during_cancel_wait_propagates._interrupt 1
+tests/adapters/test_prefetch.py::_interrupt_main_soon 1
+tests/adapters/test_warehouse_session.py::test_interrupt_during_close_keeps_fields_set 1
+tests/core/test_emit_recheck_holds.py::test_ctrl_c_during_stalled_print_exits_130_with_recovery_line.send_interrupt 1

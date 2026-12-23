@@ -1,0 +1,5 @@
+# Discarded run_subprocess codes.
+# Name and check the code, then remove the line.
+tests/cli/test_output_safety.py::test_scan_funnel_no_raw_dangerous_subprocess 1
+tests/cli/test_output_safety.py::test_scan_stderr_paths_no_raw_dangerous_subprocess 1
+tests/cli/test_output_safety.py::test_scan_summary_no_raw_dangerous_subprocess 1

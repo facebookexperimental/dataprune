@@ -1,0 +1,11 @@
+# -*- coding: utf-8 -*-
+# DataPrune cleanup-list snippet: comment lines, then one JSON document
+# Run: run1, recorded_at: <TS>
+# Cleanup-list snippet for column_cleanup
+# Table: demo.events, run: run1
+# SYNTHETIC demo data — generated in memory, not read from any database; do not apply it to a real table.
+{
+  "index": [
+    "col_a"
+  ]
+}

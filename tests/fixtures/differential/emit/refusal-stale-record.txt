@@ -1,0 +1,4 @@
+exit: 1
+--- stdout ---
+--- stderr ---
+run 'run1' is not the latest run for table 'events_wide'; latest run is 'run_newer'. Emitting an older run can re-print instructions for columns a later scan kept. Emit without --run-id to use the latest run.

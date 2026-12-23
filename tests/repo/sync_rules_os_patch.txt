@@ -1,0 +1,13 @@
+# Process-wide os patches whose replacement drops the call, by site count.
+# Pass every other call to the capture, then remove the line.
+tests/cli/commands/test_scan_report_notes.py::test_notes_rewrite_returns_its_warnings 1
+tests/cli/commands/test_scan_report_notes.py::test_notes_rewrite_warning_surfaces_through_report_warning 1
+tests/core/test_emit_recheck_holds.py::test_append_mode_file_never_truncated_on_disk_full 1
+tests/core/test_file_output.py::test_atomic_write_base_exception_removes_temp_file 1
+tests/core/test_file_output.py::test_atomic_write_fchmod_eperm_aborts_and_spares_target 1
+tests/core/test_file_output.py::test_atomic_write_group_failure_masks_mode_to_0600 1
+tests/core/test_file_output.py::test_atomic_write_group_failure_warns_and_lands 1
+tests/core/test_file_output.py::test_atomic_write_interrupted_replace_keeps_target 1
+tests/core/test_file_output.py::test_failed_write_leaves_target_and_no_temp_file 1
+tests/repo/test_nonroot_marker.py::test_marker_never_skips_for_a_non_root_user 1
+tests/repo/test_nonroot_marker.py::test_marker_skips_only_marked_tests_as_root 1
